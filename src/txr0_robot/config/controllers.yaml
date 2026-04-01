@@ -43,15 +43,6 @@ ackermann_steering_controller:
       - rr_wheel_pid/rear_right_wheel_joint
       - rl_wheel_pid/rear_left_wheel_joint
 
-    # Actual hardware state interfaces read directly from Gazebo to compute real odometry
-    steering_joints_state_names:
-      - front_right_steering_joint
-      - front_left_steering_joint
-
-    traction_joints_state_names:
-      - rear_right_wheel_joint
-      - rear_left_wheel_joint
-
 fl_steering_pid:
   ros__parameters:
     dof_names: ['front_left_steering_joint'] # The specific degree of freedom (joint) controlled by this PID

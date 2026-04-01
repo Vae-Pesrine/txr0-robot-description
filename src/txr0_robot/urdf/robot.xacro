@@ -16,7 +16,8 @@
   <xacro:arg name="max_velocity" default="5.0" />
   <xacro:arg name="max_effort" default="200.0" />      
   <xacro:property name="steering_mass" value="1.0" />  
-  <xacro:property name="steering_radius" value="0.1" /> <xacro:property name="wheel_separation" value="${$(arg base_width) + $(arg wheel_width)}"/>
+  <xacro:property name="steering_radius" value="0.1" /> 
+  <xacro:property name="wheel_separation" value="${$(arg base_width) + $(arg wheel_width)}"/>
   <xacro:property name="wheel_offset" value="${$(arg base_length)/2 - $(arg wheel_radius)}"/>
   <xacro:property name="max_wheel_angular_velocity" value="${$(arg max_velocity) / $(arg wheel_radius)}"/>
 
