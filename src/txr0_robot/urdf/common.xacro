@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- color -->
+    <material name="black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+    <material name="dark_grey"><color rgba="0.25 0.25 0.25 1.0"/></material>
+    <material name="green"><color rgba="0.0 0.8 0.0 1.0"/></material>
+
+    <!-- The inertial matrix of the box -->
+    <xacro:macro name="box_inertia" params="m l w h">
+      <inertial>
+        <mass value="${m}" />
+        <inertia ixx="${(m/12.0) * (w*w + h*h)}" ixy="0.0" ixz="0.0" 
+                 iyy="${(m/12.0) * (l*l + h*h)}" iyz="0.0" 
+                 izz="${(m/12.0) * (l*l + w*w)}" />
+      </inertial>
+    </xacro:macro>
+  
+    <!-- The inertial matrix of the cylinder -->
+    <xacro:macro name="cylinder_inertia" params="m r h">
+      <inertial>
+        <mass value="${m}" />
+        <inertia ixx="${(m/12.0) * (3*r*r + h*h)}" ixy="0.0" ixz="0.0" 
+                 iyy="${(m/12.0) * (3*r*r + h*h)}" iyz="0.0" 
+                 izz="${(m/2.0) * (r*r)}" />
+      </inertial>
+    </xacro:macro>
+</robot>

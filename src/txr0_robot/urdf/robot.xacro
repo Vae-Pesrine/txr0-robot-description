@@ -1,0 +1,300 @@
+<?xml version="1.0"?>
+<robot name="ackerman_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find txr0_robot)/urdf/common.xacro" />
+
+  <xacro:arg name="base_length" default="2.0" />
+  <xacro:arg name="base_width" default="1.0" />
+  <xacro:arg name="base_height" default="0.5" />
+  <xacro:arg name="base_mass" default="50.0" />       
+  <xacro:arg name="wheel_radius" default="0.3" />
+  <xacro:arg name="wheel_width" default="0.1" />
+  <xacro:arg name="wheel_mass" default="5.0" />        
+  <xacro:arg name="max_steering_angle" default="0.68" />
+  <xacro:arg name="max_steering_angular_velocity" default="1.570796" />
+  <xacro:arg name="max_steering_effort" default="500.0" />
+  <xacro:arg name="max_velocity" default="5.0" />
+  <xacro:arg name="max_effort" default="200.0" />      
+  <xacro:property name="steering_mass" value="1.0" />  
+  <xacro:property name="steering_radius" value="0.1" /> <xacro:property name="wheel_separation" value="${$(arg base_width) + $(arg wheel_width)}"/>
+  <xacro:property name="wheel_offset" value="${$(arg base_length)/2 - $(arg wheel_radius)}"/>
+  <xacro:property name="max_wheel_angular_velocity" value="${$(arg max_velocity) / $(arg wheel_radius)}"/>
+
+  <xacro:property name="PI" value="3.14159265" />
+
+  <link name="base_footprint"/>
+  
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+        <geometry>
+          <box size="$(arg base_length) $(arg base_width) $(arg base_height)" />
+        </geometry>
+        <material name="dark_grey"/>
+    </visual>
+    <collision>
+        <geometry>
+          <box size="$(arg base_length) $(arg base_width) $(arg base_height)" />
+        </geometry>
+    </collision>
+    <xacro:box_inertia m="$(arg base_mass)" l="$(arg base_length)" w="$(arg base_width)" h="$(arg base_height)" />
+  </link>
+
+  <link name="front_left_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="${steering_mass}" r="${steering_radius}" h="${steering_radius}" />
+  </link>
+
+  <joint name="front_left_steering_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="front_left_steering_link"/>
+    <origin xyz="${wheel_offset} ${wheel_separation/2} -${$(arg wheel_radius)/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="$(arg max_steering_effort)" lower="-$(arg max_steering_angle)" upper="$(arg max_steering_angle)" velocity="$(arg max_steering_angular_velocity)"/>
+  </joint>
+
+  <link name="front_left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="$(arg wheel_mass)" r="$(arg wheel_radius)" h="$(arg wheel_width)" />
+  </link>
+
+  <joint name="front_left_wheel_joint" type="continuous">
+    <parent link="front_left_steering_link"/>
+    <child link="front_left_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="$(arg max_effort)" velocity="${max_wheel_angular_velocity}"/>
+  </joint>
+
+  <link name="front_right_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="${steering_mass}" r="${steering_radius}" h="${steering_radius}" />
+  </link>
+
+  <joint name="front_right_steering_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="front_right_steering_link"/>
+    <origin xyz="${wheel_offset} -${wheel_separation/2} -${$(arg wheel_radius)/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="$(arg max_steering_effort)" lower="-$(arg max_steering_angle)" upper="$(arg max_steering_angle)" velocity="$(arg max_steering_angular_velocity)"/>
+  </joint>
+
+  <link name="front_right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="$(arg wheel_mass)" r="$(arg wheel_radius)" h="$(arg wheel_width)" />
+  </link>
+
+  <joint name="front_right_wheel_joint" type="continuous">
+    <parent link="front_right_steering_link"/>
+    <child link="front_right_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="$(arg max_effort)" velocity="${max_wheel_angular_velocity}"/>
+  </joint>
+
+  <link name="rear_left_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="${steering_mass}" r="${steering_radius}" h="${steering_radius}" />
+  </link>
+
+  <joint name="rear_left_steering_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_left_steering_link"/>
+    <origin xyz="-${wheel_offset} ${wheel_separation/2} -${$(arg wheel_radius)/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="$(arg max_steering_effort)" lower="-$(arg max_steering_angle)" upper="$(arg max_steering_angle)" velocity="$(arg max_steering_angular_velocity)"/>
+  </joint>
+
+  <link name="rear_left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="$(arg wheel_mass)" r="$(arg wheel_radius)" h="$(arg wheel_width)" />
+  </link>
+
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <parent link="rear_left_steering_link"/>
+    <child link="rear_left_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="$(arg max_effort)" velocity="${max_wheel_angular_velocity}"/>
+  </joint>
+
+  <link name="rear_right_steering_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder length="0.001" radius="0.01"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="${steering_mass}" r="${steering_radius}" h="${steering_radius}" />
+  </link>
+
+  <joint name="rear_right_steering_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_right_steering_link"/>
+    <origin xyz="-${wheel_offset} -${wheel_separation/2} -${$(arg wheel_radius)/2}" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="$(arg max_steering_effort)" lower="-$(arg max_steering_angle)" upper="$(arg max_steering_angle)" velocity="$(arg max_steering_angular_velocity)"/>
+  </joint>
+
+  <link name="rear_right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="$(arg wheel_radius)" length="$(arg wheel_width)"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertia m="$(arg wheel_mass)" r="$(arg wheel_radius)" h="$(arg wheel_width)" />
+  </link>
+
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <parent link="rear_right_steering_link"/>
+    <child link="rear_right_wheel_link"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="$(arg max_effort)" velocity="${max_wheel_angular_velocity}"/>
+  </joint>
+
+  <gazebo reference="base_link">
+    <mu1>0.0001</mu1>
+    <mu2>0.0001</mu2>
+  </gazebo>
+
+  <gazebo reference="front_right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="front_left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="rear_right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="rear_left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <ros2_control name="gz_ros2_control" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_steering_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="front_right_steering_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <!-- <ros>
+        <remapping>ackermann_steering_controller/odometry:=odom</remapping>
+        <remapping>ackermann_steering_controller/tf_odometry:=tf</remapping>
+      </ros> -->
+      <parameters>$(find txr0_robot)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

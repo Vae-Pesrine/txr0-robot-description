@@ -1,0 +1,89 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 1000  # The update rate 
+    use_sim_time: true # Gazebo simulation time
+    
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+      
+    ackermann_steering_controller:
+      type: ackermann_steering_controller/AckermannSteeringController 
+
+    fl_steering_pid:
+      type: pid_controller/PidController
+    fr_steering_pid:
+      type: pid_controller/PidController
+    rl_wheel_pid:
+      type: pid_controller/PidController
+    rr_wheel_pid:
+      type: pid_controller/PidController
+
+ackermann_steering_controller:
+  ros__parameters:
+    reference_timeout: 2.0  # Timeout in seconds to stop the robot if no new command (Twist) is received
+    odom_frame_id: odom     # Name of the odometry reference frame
+    base_frame_id: base_footprint # Name of the robot's base frame
+    enable_odom_tf: true    # Enable broadcasting the odom -> base_footprint transformation in the TF tree
+    publish_rate: 50.0      # Frequency (Hz) at which the odometry state is published
+
+    open_loop: false        # Closed-loop kinematics (calculates odometry from actual joint feedback)
+    position_feedback: false # Use velocity feedback (instead of position) to compute the odometry
+    
+    wheelbase: 1.4               # Distance between the front and rear axles (meters)
+    traction_track_width: 1.1    # Distance between the left and right rear traction wheels (meters)
+    steering_track_width: 1.1    # Distance between the left and right front steering wheels (meters)
+    traction_wheels_radius: 0.3  # Radius of the rear traction wheels (meters)
+
+    # Virtual command interfaces routed to the downstream PID controllers
+    steering_joints_names:
+      - fr_steering_pid/front_right_steering_joint
+      - fl_steering_pid/front_left_steering_joint
+
+    traction_joints_names:
+      - rr_wheel_pid/rear_right_wheel_joint
+      - rl_wheel_pid/rear_left_wheel_joint
+
+    # Actual hardware state interfaces read directly from Gazebo to compute real odometry
+    steering_joints_state_names:
+      - front_right_steering_joint
+      - front_left_steering_joint
+
+    traction_joints_state_names:
+      - rear_right_wheel_joint
+      - rear_left_wheel_joint
+
+fl_steering_pid:
+  ros__parameters:
+    dof_names: ['front_left_steering_joint'] # The specific degree of freedom (joint) controlled by this PID
+    command_interface: position  # The type of command output sent to the hardware (position control)
+    reference_and_state_interfaces: ['position'] # The interface types used for the target reference and actual state feedback
+    set_current_state_as_first_setpoint: false   # Disable setting the initial state as the first target to prevent NaN jumps at startup
+    gains:
+      front_left_steering_joint: {p: 5.0, i: 0.0, d: 0.1}
+
+fr_steering_pid:
+  ros__parameters:
+    dof_names: ['front_right_steering_joint']
+    command_interface: position
+    reference_and_state_interfaces: ['position']
+    set_current_state_as_first_setpoint: false
+    gains:
+      front_right_steering_joint: {p: 5.0, i: 0.0, d: 0.1}
+
+rl_wheel_pid:
+  ros__parameters:
+    dof_names: ['rear_left_wheel_joint']
+    command_interface: velocity # The type of command output sent to the hardware (velocity control)
+    reference_and_state_interfaces: ['velocity']
+    set_current_state_as_first_setpoint: false
+    gains:
+      rear_left_wheel_joint: {p: 1.2, i: 0.2, d: 0.0}
+
+rr_wheel_pid:
+  ros__parameters:
+    dof_names: ['rear_right_wheel_joint']
+    command_interface: velocity
+    reference_and_state_interfaces: ['velocity']
+    set_current_state_as_first_setpoint: false
+    gains:
+      rear_right_wheel_joint: {p: 1.2, i: 0.2, d: 0.0}
